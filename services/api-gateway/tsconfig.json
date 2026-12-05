@@ -6,6 +6,9 @@
         "esModuleInterop": true,
         "strict": true,
         "forceConsistentCasingInFileNames": true,
-        "skipLibCheck": true
-    }
+        "skipLibCheck": true,
+        "rootDir": "./src",
+        "outDir": "./dist"
+    },
+    "include":["src/**/*"]
 }

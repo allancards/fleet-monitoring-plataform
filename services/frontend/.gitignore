@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Env locais (os .env.example/.development/.production ficam versionados)
+.env
+.env.local
+.env.*.local

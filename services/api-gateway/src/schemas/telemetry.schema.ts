@@ -2,15 +2,15 @@ import { z } from 'zod';
 
 export const TelemetryInputSchema = z.object({
   vehicleId: z.string({
-    required_error: 'vehicleId é obrigatório'
+    error: 'vehicleId é obrigatório'
   }).min(1, 'vehicleId não pode ser vazio'),
   
   latitude: z.number({
-    required_error: 'latitude é obrigatória'
+    error: 'latitude é obrigatória'
   }).min(-90).max(90),
   
   longitude: z.number({
-    required_error: 'longitude é obrigatória'
+    error: 'longitude é obrigatória'
   }).min(-180).max(180),
   
   speed: z.number().min(0, 'A velocidade não pode ser negativa'),

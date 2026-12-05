@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { VehicleState } from '../types';
+import type { VehicleState } from '../types';
 
 // Corrige ícones padrão do Leaflet no Vite
 delete (L.Icon.Default.prototype as any)._getIconUrl;

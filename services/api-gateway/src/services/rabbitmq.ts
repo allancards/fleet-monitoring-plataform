@@ -1,8 +1,8 @@
-import amqp, { Channel, Connection } from 'amqplib';
+import amqp, { Channel, Connection, ChannelModel } from 'amqplib';
 import { env } from '../config/env.js';
 
 class RabbitMQService {
-  private connection: Connection | null = null;
+  private connection: ChannelModel | null = null;
   private channel: Channel | null = null;
 
   public static readonly EXCHANGE = 'fleet.events';
@@ -11,25 +11,29 @@ class RabbitMQService {
 
   async connect(): Promise<void> {
     try {
-      this.connection = await amqp.connect(env.RABBITMQ_URL);
-      this.channel = await this.connection.createChannel();
+      const conn = await amqp.connect(env.RABBITMQ_URL);
+      const ch = await conn.createChannel();
 
       // Exchange Topic para roteamento extensível
-      await this.channel.assertExchange(RabbitMQService.EXCHANGE, 'topic', {
+      await ch.assertExchange(RabbitMQService.EXCHANGE, 'topic', {
         durable: true
       });
 
       // Garantir fila persistente de entrada
-      await this.channel.assertQueue(RabbitMQService.QUEUE_TELEMETRY, {
+      await ch.assertQueue(RabbitMQService.QUEUE_TELEMETRY, {
         durable: true
       });
 
       // Bind da fila na exchange
-      await this.channel.bindQueue(
+      await ch.bindQueue(
         RabbitMQService.QUEUE_TELEMETRY,
         RabbitMQService.EXCHANGE,
         RabbitMQService.ROUTING_KEY_TELEMETRY
       );
+
+      this.connection = conn;
+      this.channel = ch;
+      
 
       console.log('✅ Conectado ao RabbitMQ e canais configurados!');
     } catch (error) {

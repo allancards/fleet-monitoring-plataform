@@ -8,6 +8,6 @@ export const config = {
     { id: 'veh-003', name: 'Caminhão 3', lat: -23.5400, lng: -46.6200 },
     { id: 'veh-004', name: 'Van 1', lat: -23.5700, lng: -46.6500 },
   ],
-  INTERVAL_MS: 2000,   // envia a cada 2 segundos
+  INTERVAL_MS: 10000,   // envia a cada 2 segundos
   MOVEMENT_RANGE: 0.002, // deslocamento máximo em graus
 };
