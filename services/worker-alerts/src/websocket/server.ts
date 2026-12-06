@@ -30,7 +30,7 @@ export function startWebSocketServer() {
     });
   });
 
-  httpServer.listen(env.WS_PORT, () => {
+  httpServer.listen(env.WS_PORT, '0.0.0.0', () => {
     console.log(`🔄 WebSocket Server rodando na porta ${env.WS_PORT}`);
   });
 
