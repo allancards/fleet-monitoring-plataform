@@ -5,11 +5,13 @@ import { processAlertRules } from '../rules/engine.js';
 
 let io: SocketIOServer;
 
+const WS_PORT = Number(process.env.WS_PORT) || 3001;
+
 export function startWebSocketServer() {
   const httpServer = createServer();
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: '../../frontend', // Ajuste para permitir conexões do frontend
+      origin: '*', // Ajuste para permitir conexões do frontend
       methods: ['GET', 'POST'],
     },
     pingTimeout: 60000, // 60 segundos
