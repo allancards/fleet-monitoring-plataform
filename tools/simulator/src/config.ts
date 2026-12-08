@@ -1,7 +1,7 @@
 import 'dotenv/config';
 
 export const config = {
-  GATEWAY_URL: process.env.GATEWAY_URL || 'http://localhost:3000',
+  GATEWAY_URL: process.env.API_URL || process.env.GATEWAY_URL || 'http://localhost:3000/api/v1',
   VEHICLES: [
     { id: 'veh-001', name: 'Caminhão 1', lat: -23.5505, lng: -46.6333 },
     { id: 'veh-002', name: 'Caminhão 2', lat: -23.5600, lng: -46.6400 },
