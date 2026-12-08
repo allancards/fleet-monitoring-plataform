@@ -2,6 +2,8 @@ import { config } from './config.js';
 import { generateTelemetry } from './vehicle.js';
 import { sendTelemetry } from './sender.js';
 
+const API_URL = process.env.API_URL || 'http://localhost:3000/api/v1/telemetry';
+
 console.log('🚗 Iniciando simulador de frota...');
 
 // Estado atual dos veículos (para manter posição)
