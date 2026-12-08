@@ -42,6 +42,9 @@
       } catch (err) {
         console.error(`❌ Falha ao enviar ${vehicle.id}:`, err);
       }
+      finally{
+        console.log(`🔄 Ciclo iniciado para ${vehicleStates.length} veículos...`);
+      }
     });
   }
 
