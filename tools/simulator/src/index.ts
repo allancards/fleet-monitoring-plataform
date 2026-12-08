@@ -25,10 +25,8 @@
 
   // Função que é executada a cada intervalo
   async function tick() {
-    if (!isRunning) return;
-
-    try {
-      const promises = vehicleStates.map(async (vehicle) => {
+    const promises = vehicleStates.map(async (vehicle) => {
+      try {
         const telemetry = generateTelemetry(vehicle);
         vehicle.lat = telemetry.lat;
         vehicle.lng = telemetry.lng;
@@ -39,20 +37,12 @@
           longitude: telemetry.lng,
           speed: telemetry.speed,
           ignition: telemetry.ignition,
-          timestamp: telemetry.timestamp,
         });
         console.log(`📤 Enviado: ${telemetry.id} -> (${telemetry.lat.toFixed(4)}, ${telemetry.lng.toFixed(4)}) ${telemetry.speed} km/h`);
-      });
-
-      await Promise.allSettled(promises); // allSettled evita que 1 erro derrube o lote todo
-    } catch (error) {
-      console.error('❌ Erro no ciclo do simulador:', error);
-    } finally {
-      // Agenda o próximo ciclo apenas após o atual terminar
-      if (isRunning) {
-        setTimeout(tick, config.INTERVAL_MS);
+      } catch (err) {
+        console.error(`❌ Falha ao enviar ${vehicle.id}:`, err);
       }
-    }
+    });
   }
 
   // Inicia o loop
