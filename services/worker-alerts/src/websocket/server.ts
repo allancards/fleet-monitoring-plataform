@@ -1,27 +1,29 @@
 import { Server as SocketIOServer } from 'socket.io';
 import { createServer } from 'http';
 import { env } from '../config/env.js';
-import { processAlertRules } from '../rules/engine.js';
 
 let io: SocketIOServer;
 
-const WS_PORT = Number(process.env.WS_PORT) || 3001;
-
 export function startWebSocketServer() {
-  const httpServer = createServer();
+  // 1. Cria um único servidor HTTP que também responde ao Healthcheck do Render
+  const httpServer = createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Worker Alerts OK');
+  });
+
+  // 2. Acopla o Socket.IO nesse mesmo servidor HTTP
   io = new SocketIOServer(httpServer, {
     cors: {
       origin: '*', // Ajuste para permitir conexões do frontend
       methods: ['GET', 'POST'],
     },
-    pingTimeout: 60000, // 60 segundos
-    pingInterval: 25000, // 25 segundos
+    pingTimeout: 60000,
+    pingInterval: 25000,
   });
 
   io.on('connection', (socket) => {
     console.log(`🔌 Cliente conectado: ${socket.id}`);
 
-    // O cliente pode enviar um identificador (ex: vehicleId) para receber alertas específicos
     socket.on('subscribe-vehicle', (vehicleId) => {
       socket.join(`vehicle:${vehicleId}`);
       console.log(`📌 Cliente ${socket.id} inscrito no veículo ${vehicleId}`);
@@ -32,23 +34,22 @@ export function startWebSocketServer() {
     });
   });
 
-  httpServer.listen(env.WS_PORT, '0.0.0.0', () => {
-    console.log(`🔄 WebSocket Server rodando na porta ${env.WS_PORT}`);
+  // 3. Usa a porta do Render (PORT) em produção, ou a WS_PORT localmente
+  const port = Number(process.env.PORT) || Number(env.WS_PORT) || 3001;
+
+  httpServer.listen(port, '0.0.0.0', () => {
+    console.log(`🔄 HTTP Healthcheck & Socket.IO rodando na porta ${port}`);
   });
 
   return io;
 }
 
-// Função para emitir atualização de veículo para todos os clientes
 export function emitVehicleUpdate(data: any) {
   if (!io) return;
-  // Emite para todos os clientes na sala do veículo (se houver) ou para todos
   io.to(`vehicle:${data.vehicleId}`).emit('vehicle-update', data);
-  // Também emite globalmente para dashboards
   io.emit('vehicle-update', data);
 }
 
-// Função para emitir alertas
 export function emitAlert(alert: any) {
   if (!io) return;
   io.emit('alert', alert);
