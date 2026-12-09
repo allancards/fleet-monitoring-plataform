@@ -12,21 +12,26 @@ export function useWakeupServices(hasVehicles: boolean, isSocketConnected: boole
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
-    // Dispara o wake-up em paralelo para todos os microsserviços
-    SERVICE_URLS.forEach((url) => {
-      fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {
-        // Ignora erros de rede durante o cold start
-      });
-    });
+    if (!isWakingUp) return;
 
+    const pingServices = () => {
+      SERVICE_URLS.forEach((url) => {
+        fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+      });
+    };
+
+    pingServices();
+    const wakeInterval = setInterval(pingServices, 10000);
     const timer = setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
 
-    return () => clearInterval(timer);
-  }, []);
+    return () => {
+      clearInterval(wakeInterval);
+      clearInterval(timer);
+    };
+  }, [isWakingUp]);
 
-  // Esconde o banner automaticamente assim que o socket conectar e houver veículos no mapa
   useEffect(() => {
     if (isSocketConnected && hasVehicles) {
       setIsWakingUp(false);
