@@ -7,10 +7,21 @@ const MAX_ALERTS = 10;
 export function useSocket() {
   const [vehicles, setVehicles] = useState<Record<string, VehicleState>>({});
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const onConnect = () => console.log('✅ Socket conectado');
-    const onDisconnect = (reason: string) => console.log('❌ Socket desconectado:', reason);
+  //   const onConnect = () => setIsConnected(true);
+  // const onDisconnect = () => setIsConnected(false);
+    
+    const onConnect = () => {
+      console.log('✅ Socket conectado') 
+      setIsConnected(true);
+    }
+
+    const onDisconnect = (reason: string) => {
+      console.log('❌ Socket desconectado:', reason);
+      setIsConnected(false)
+    }
     const onConnectError = (err: Error) => console.error('🚨 Erro de conexão:', err);
 
     const onVehicleUpdate = (data: any) => {
@@ -48,5 +59,5 @@ export function useSocket() {
     };
   }, []);
 
-  return { vehicles, alerts };
+  return { vehicles, alerts, isConnected };
 }
